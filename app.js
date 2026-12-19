@@ -273,3 +273,33 @@ $('importFile').addEventListener('change', (e) => {
 });
 
 render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      console.error('Service worker failed', err);
+    });
+  });
+}
+
+let installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('installBtn').hidden = false;
+  $('installHint').textContent = 'Install Band Tunes on your phone to open it like a normal app, even without internet.';
+});
+
+$('installBtn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $('installBtn').hidden = true;
+});
+
+window.addEventListener('appinstalled', () => {
+  $('installBtn').hidden = true;
+  $('installHint').textContent = 'Band Tunes is installed on this phone.';
+});
